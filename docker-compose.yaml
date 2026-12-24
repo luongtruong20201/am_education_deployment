@@ -51,7 +51,7 @@ services:
       - am_education
 
   am_education_be:
-    image: luongtruong20201/am_education_api:develop
+    image: luongtruong20201/am_education_api:main
     container_name: am_education_be
     restart: unless-stopped
     depends_on:
@@ -83,7 +83,7 @@ services:
       - am_education
 
   am_education_fe:
-    image: nghia130302/am_education_fe:develop
+    image: nghia130302/am_education_fe:main
     container_name: am_education_fe
     restart: unless-stopped
     depends_on:
