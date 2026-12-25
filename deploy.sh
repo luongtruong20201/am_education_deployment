@@ -21,9 +21,19 @@ echo "===> [4/5] Pulling latest application images and recreating containers..."
 docker compose pull am_education_be am_education_fe nginx
 docker compose up -d --force-recreate am_education_be am_education_fe nginx
 
-echo "===> [5/5] Ensuring MinIO media bucket public download policy..."
-docker exec -i am_education_minio mc alias set myminio http://localhost:9000 minioadmin minioadminpassword 2>/dev/null || true
-docker exec -i am_education_minio mc anonymous set download myminio/ielts-audio 2>/dev/null || true
+echo "===> [5/6] Ensuring MinIO media bucket exists and has public download policy..."
+for i in $(seq 1 15); do
+    if docker exec am_education_minio mc alias set myminio http://localhost:9000 minioadmin minioadminpassword >/dev/null 2>&1; then
+        break
+    fi
+    if [ "$i" -eq 15 ]; then
+        echo "ERROR: Failed to configure MinIO mc alias after 15 attempts." >&2
+        exit 1
+    fi
+    sleep 2
+done
+docker exec am_education_minio mc mb --ignore-existing myminio/ielts-audio
+docker exec am_education_minio mc anonymous set download myminio/ielts-audio
 
 echo "===> [6/6] Cleaning up unused Docker images..."
 docker image prune -f
